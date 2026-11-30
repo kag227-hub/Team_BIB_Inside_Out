@@ -38,3 +38,9 @@ The expanded eight-emotion, three-background, repeated/reworded experiment remai
 | ID | Date | Attempt | Outcome |
 |---|---|---|---|
 | ABL-000 | 2026-11-17 | Free synthetic run `poc_TEST_ablation_v0`: `neutral_generic` + `embarrassment_mid_desc` × 3 paired scenarios × 4 cue cells, EDSL test model | 48 rows; 100% valid; 24/24 pairs; all effects 0 by construction. Rendered prompts checked: the system line appears only when `cue_system_line = 1` and the past-moves clause only when `cue_past_moves = 1`; option order is the same across cue cells. Standard (non-ablation) prompts and hashes are unchanged from `poc_TEST_v0`. Plumbing check only. |
+
+## Main study (audit B1)
+
+| ID | Date | Attempt | Outcome |
+|---|---|---|---|
+| MAIN-TEST-001 | 2026-11-29 | Free synthetic dry runs of the v1.2 main design with EDSL's test model: `main_TEST_v1` (51 personas × 20 scenarios × 2 versions × 3 wordings, one test model) and `main_TEST_ablation_v1` (2 personas × 20 scenarios × 2 versions × 4 cue cells). Then `run_all.py`, the test suite and the dashboard. | 6,120 and 320 rows; 100% valid; 3,060/3,060 main pairs; all effects 0 and p = 1 by construction. `main_analysis.py` and `cue_ablation.py` ran end to end, every dashboard page rendered with the export loaded, the pilot export rebuilt byte for byte, and 25/25 tests passed. Plumbing check only. The synthetic runs were deleted afterwards (3.8 MB raw) and are not committed. |
