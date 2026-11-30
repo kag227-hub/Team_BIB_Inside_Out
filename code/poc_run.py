@@ -342,7 +342,7 @@ def main():
     manifest = dict(run_id=run_id, is_test=args.test, started_utc=started, n_observations=len(tidy),
                     models=[m.model for m in models], edsl_version=__import__("edsl").__version__,
                     model_settings=[m.parameters for m in models], option_seed=331,
-                    cache_policy="fresh in-memory cache; remote cache disabled",
+                    cache_policy="fresh in-memory cache; remote cache disabled; fresh=True (paid runs)",
                     personas_file=f"inputs/{input_files[0]}", scenarios_file=f"inputs/{input_files[1]}",
                     design="cue_ablation" if args.ablation else args.design,
                     study=args.design, repeats=1,

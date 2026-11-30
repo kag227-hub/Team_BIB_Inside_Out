@@ -7,3 +7,4 @@ __pycache__/
 *.db
 # Main-study EDSL Results objects (46 MB); the gzipped CSVs are the committed raw data
 data/raw/main_*/raw_results.ep
+data/superseded/*/raw_results.ep
