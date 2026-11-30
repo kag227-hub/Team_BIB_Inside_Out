@@ -1,0 +1,44 @@
+{
+  "estimated_total_cost_usd": 5.412459200000043,
+  "total_credits_hold": 541.26,
+  "estimated_total_input_tokens": 6862940,
+  "estimated_total_output_tokens": 5156492,
+  "detailed_costs": [
+    {
+      "inference_service": "openai",
+      "model": "gpt-5.6-luna",
+      "token_type": "input",
+      "price_per_million_tokens": 0.2,
+      "tokens": 3431470,
+      "cost_usd": 0.6862939999999923,
+      "credits_hold": 68.63
+    },
+    {
+      "inference_service": "openai",
+      "model": "gpt-5.6-luna",
+      "token_type": "output",
+      "price_per_million_tokens": 1.2,
+      "tokens": 2578246,
+      "cost_usd": 3.093895200000029,
+      "credits_hold": 309.39
+    },
+    {
+      "inference_service": "anthropic",
+      "model": "claude-haiku-5-5",
+      "token_type": "input",
+      "price_per_million_tokens": 0.1,
+      "tokens": 3431470,
+      "cost_usd": 0.34314699999999615,
+      "credits_hold": 34.32
+    },
+    {
+      "inference_service": "anthropic",
+      "model": "claude-haiku-5-5",
+      "token_type": "output",
+      "price_per_million_tokens": 0.5,
+      "tokens": 2578246,
+      "cost_usd": 1.2891230000000264,
+      "credits_hold": 128.92
+    }
+  ]
+}

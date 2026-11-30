@@ -7,7 +7,7 @@ and repeat. Invalid or refused answers stay as NaN with a validity flag; they ne
 Usage (from the repo root)
   python code/build_dataset.py poc_paid_20261025T012651Z
 
-Reads   data/raw/<run_id>/raw_results.csv and data/raw/<run_id>/manifest.json
+Reads   data/raw/<run_id>/raw_results.csv (or .csv.gz for the main study) and manifest.json
 Writes  outputs/<run_id>_responses.csv and outputs/<run_id>_manifest.json
 """
 
@@ -27,6 +27,16 @@ SELL, HOLD = "Sell the position", "Hold the position"
 # missing column means 1.
 CUE_COLS = ["cue_past_moves", "cue_system_line"]
 KEY = ["run_id", "persona_id", "scenario_id", "version", "model_id", "repeat"] + CUE_COLS
+# Main-study runs (ANALYSIS_PLAN.md v1.2) add a scenario wording. Pilot runs have none, and their
+# tidy files keep the pilot's columns so they rebuild byte for byte.
+WORDING = "wording_id"
+
+
+def raw_path(run_dir: Path) -> Path:
+    for name in ("raw_results.csv", "raw_results.csv.gz"):
+        if (run_dir / name).exists():
+            return run_dir / name
+    raise FileNotFoundError(f"no raw_results.csv(.gz) in {run_dir}")
 
 
 def _options(x):
@@ -52,6 +62,7 @@ def tidy_from_raw(raw: pd.DataFrame, run_id: str, is_test: bool, started_utc: st
         "prompt_arm": col("agent.prompt_arm"),
         "is_control": col("agent.is_control"),
         "scenario_id": col("scenario.scenario_id"),
+        **({WORDING: raw["scenario.wording_id"]} if "scenario.wording_id" in raw.columns else {}),
         "version": col("scenario.version"),
         "signed_return_pct": col("scenario.signed_return_pct"),
         "abs_return_pct": col("scenario.abs_return_pct"),
@@ -77,15 +88,16 @@ def tidy_from_raw(raw: pd.DataFrame, run_id: str, is_test: bool, started_utc: st
         if any(k in c for k in ("cost", "tokens", "cache_used", "cache_keys")) and "comment" not in c:
             tidy[c.replace(".", "__")] = raw[c].values
 
-    assert not tidy[KEY].isna().any().any(), "missing analysis identifiers"
-    assert not tidy.duplicated(KEY).any(), "analysis key is not unique"
+    key = KEY + ([WORDING] if WORDING in tidy.columns else [])
+    assert not tidy[key].isna().any().any(), "missing analysis identifiers"
+    assert not tidy.duplicated(key).any(), "analysis key is not unique"
     assert set(tidy["version"]) <= {"gain", "loss"}, "unexpected scenario version"
     return tidy
 
 
 def build(run_id: str) -> Path:
     run_dir = RAW_DIR / run_id
-    raw = pd.read_csv(run_dir / "raw_results.csv")
+    raw = pd.read_csv(raw_path(run_dir))
     manifest = json.loads((run_dir / "manifest.json").read_text())
     assert manifest["run_id"] == run_id, "manifest belongs to a different run"
     tidy = tidy_from_raw(raw, run_id, bool(manifest["is_test"]), manifest["started_utc"])

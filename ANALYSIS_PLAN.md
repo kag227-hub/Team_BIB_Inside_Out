@@ -3,6 +3,12 @@
 **Team BIB · Inside Out Silicon Investors · FIN 331 · Project seed #13**
 **Plan version:** 1.0 · **Written:** November 17, 2026 · **Responds to:** instructor audit finding A2 (and self-audit F11)
 **v1.1 (November 17, 2026, before any main-study collection):** adds S8, the demand-cue ablation (instructor audit A3, self-audit F6). Nothing else changed.
+**v1.2 (November 29, 2026, before any main-study collection; logged as PLAN-003 in `specs_tried.md`):** three design changes, made for budget and balance before any main-study response exists. The estimands, tests, families, thresholds and claim rule are unchanged.
+1. **Repeats: 3 → 1.** Our Expected Parrot credit is $9.58, and the full design with 3 repeats costs about $10.50 at the pilot's measured cost per observation. Inference resamples base scenarios (Section 3), so extra repeats only shrink within-scenario noise; they add no scenarios and are the cheapest thing to cut in terms of power. The repeat column stays in the pair key, fixed at 0.
+2. **Option order:** a **balanced seeded assignment per scenario × wording block** (seed 331). Exactly half of the 60 blocks show *Sell* first. The order is the same for both versions of a gain/loss pair, for every persona and model, and across cue cells. The pilot drew the order independently per scenario.
+3. **Cue ablation (S8):** collected as **its own run with all four cue cells**, including the both-cues cell, instead of borrowing that cell from the main run. 2 personas × 20 scenarios × 2 versions × 4 cells × 1 repeat × 2 models = **640 observations**. Its option order is the main run's w1 order.
+
+Volume after v1.2: **12,240** main-study observations + **640** ablation observations. `--max-usd` is checked against EDSL's pre-run cost estimate; it is not a cap the provider enforces during the run.
 
 This file fixes the primary estimands, tests, multiple-comparison adjustment, failure rules and sign-flip rule **before** any main-study response is collected. Its commit date on `main` must come before `started_utc` in the main run's manifest (`data/raw/<main_run_id>/manifest.json`). Any later change is a deviation: it gets a new plan version, a dated entry in `specs_tried.md`, and the results it touches are labeled exploratory.
 
@@ -28,12 +34,12 @@ Within Embarrassment, the character-name and description arms had opposite signs
 | Neutral controls | 3, one per background (background-matched, fixes self-audit F8). Neutral text is the same in both arms. |
 | Base scenarios | 20 fictional companies, each with a gain and a loss version that differ only in the sign of the return |
 | Wordings | 3 rewordings of each scenario (w1 is the baseline) |
-| Repeats | 3 fresh calls per cell (cache hits are not repeats) |
+| Repeats | 1 fresh call per cell (v1.2; was 3). Cache hits are not repeats |
 | Outcomes | sell/hold (primary); 1–7 likelihood to sell (secondary) |
 
-Collection volume: (24 × 2 + 3) persona prompts × 20 scenarios × 2 versions × 3 wordings × 3 repeats × 2 models = **36,720 observations**. At the pilot's cost per observation (≈ $0.0003) that is about $11. The dollar cap is written into the manifest before launch.
+Collection volume (v1.2): (24 × 2 + 3) persona prompts × 20 scenarios × 2 versions × 3 wordings × 1 repeat × 2 models = **12,240 observations**, plus **640** in the cue ablation (S8). At the pilot's cost per observation (≈ $0.00022 for Luna, ≈ $0.00035 for Haiku) that is about $3.50. The dollar cap is written into the manifest before launch. (v1.0–1.1: 3 repeats, 36,720 observations, about $11.)
 
-The pair unit is **persona × scenario × wording × repeat × model** (with arm folded into persona). Sell/hold option order is randomized with a saved seed *within* scenario, across repeats, and held fixed within each gain/loss pair (fixes self-audit F3).
+The pair unit is **persona × scenario × wording × repeat × model** (with arm folded into persona). Sell/hold option order is a balanced seeded assignment per scenario × wording block (v1.2): half the blocks show Sell first. It is held fixed within each gain/loss pair and across personas, models and cue cells (fixes self-audit F3).
 
 ## 2. Primary estimands
 
@@ -115,11 +121,11 @@ These have no family-wise control. Where several are tested together we report B
   | No cues | 0 | 0 | Both changes |
 
   - **Personas:** the mid-career neutral control and Embarrassment (description arm, mid-career). Embarrassment is the emotion whose pilot sign flipped across arms. The description arm keeps the film name out, so it is not a third role-play cue.
-  - **Size:** all 20 base scenarios, wording w1, 3 repeats, both models. The both-cues cell is already in the main design; the three new cells add 2 personas × 20 scenarios × 2 versions × 3 cells × 3 repeats × 2 models = **1,440 observations** (about $0.40 at the pilot's cost per observation).
+  - **Size (v1.2):** all 20 base scenarios, wording w1, 1 repeat, both models, all four cells in one separate run: 2 personas × 20 scenarios × 2 versions × 4 cells × 1 repeat × 2 models = **640 observations** (about $0.20 at the pilot's cost per observation). The mid-career neutral is `neutral_mid`. (v1.1: 3 repeats, the three new cells only, 1,440 observations.)
   - **Estimates, per model and per persona:** DE in each cell; the effect of removing each cue (DE without minus DE with, averaged over the other cue's two levels); and their interaction. Positive means the disposition effect is larger without the cue. Each contrast is averaged within base scenario, with a 95% percentile bootstrap over base scenarios (B = 10,000, seed 331), as in Section 3.
   - **Reporting:** the full 2 × 2 table, including nulls, next to P1 and P2. If removing a cue changes a primary estimate's sign, we say so where that estimate is reported.
   - **Not ablated:** the word "fictional" stays. It keeps models from pulling real-ticker knowledge into the decision, so we disclose it as a remaining cue rather than remove it.
-  - **Code:** `python code/poc_run.py --ablation` collects the cells (`--test` for a free dry run); `code/cue_ablation.py` computes the estimates; `run_all.py` runs it for any run whose manifest says `design: cue_ablation`. Free dry run: `poc_TEST_ablation_v0`.
+  - **Code:** `python code/poc_run.py --ablation` collects the cells (`--test` for a free dry run); `code/cue_ablation.py` computes the estimates; `run_all.py` runs it for any run whose manifest says `design: cue_ablation`. Free dry run: `poc_TEST_ablation_v0`; main design: `python code/poc_run.py --design main --ablation --test`.
 
 ## 7. Deviations
 

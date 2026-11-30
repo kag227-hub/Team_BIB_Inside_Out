@@ -1,0 +1,43 @@
+model_id,persona_id,estimate,value_pp,ci95_lo_pp,ci95_hi_pp,n_scenarios,n_pairs
+claude-haiku-5-5,embarrassment_mid_desc,DE_both_cues,10.0,-15.0,35.0,20,20
+claude-haiku-5-5,embarrassment_mid_desc,DE_no_past_moves,25.0,10.0,45.0,20,20
+claude-haiku-5-5,embarrassment_mid_desc,DE_no_system_line,-60.0,-80.0,-40.0,20,20
+claude-haiku-5-5,embarrassment_mid_desc,DE_no_cues,-25.0,-50.0,0.0,20,20
+claude-haiku-5-5,embarrassment_mid_desc,remove_past_moves,25.0,7.5,42.5,20,80
+claude-haiku-5-5,embarrassment_mid_desc,remove_system_line,-60.0,-80.0,-40.0,20,80
+claude-haiku-5-5,embarrassment_mid_desc,interaction,20.0,-25.0,70.0,20,80
+claude-haiku-5-5,neutral_mid,DE_both_cues,-20.0,-40.0,-5.0,20,20
+claude-haiku-5-5,neutral_mid,DE_no_past_moves,-20.0,-40.0,-5.0,20,20
+claude-haiku-5-5,neutral_mid,DE_no_system_line,-5.0,-30.0,20.0,20,20
+claude-haiku-5-5,neutral_mid,DE_no_cues,-30.0,-50.0,-10.0,20,20
+claude-haiku-5-5,neutral_mid,remove_past_moves,-12.5,-35.0,12.5,20,80
+claude-haiku-5-5,neutral_mid,remove_system_line,2.5,-15.0,22.5,20,80
+claude-haiku-5-5,neutral_mid,interaction,-25.0,-65.0,15.0,20,80
+gpt-5.6-luna,embarrassment_mid_desc,DE_both_cues,-25.0,-45.0,-5.0,20,20
+gpt-5.6-luna,embarrassment_mid_desc,DE_no_past_moves,-25.0,-45.0,-10.0,20,20
+gpt-5.6-luna,embarrassment_mid_desc,DE_no_system_line,-20.0,-45.0,5.0,20,20
+gpt-5.6-luna,embarrassment_mid_desc,DE_no_cues,-15.0,-35.0,5.0,20,20
+gpt-5.6-luna,embarrassment_mid_desc,remove_past_moves,2.5,-17.5,25.0,20,80
+gpt-5.6-luna,embarrassment_mid_desc,remove_system_line,7.5,-7.5,22.5,20,80
+gpt-5.6-luna,embarrassment_mid_desc,interaction,5.0,-35.0,40.0,20,80
+gpt-5.6-luna,neutral_mid,DE_both_cues,-20.0,-50.0,10.0,20,20
+gpt-5.6-luna,neutral_mid,DE_no_past_moves,-20.0,-40.0,-5.0,20,20
+gpt-5.6-luna,neutral_mid,DE_no_system_line,0.0,-25.0,25.0,20,20
+gpt-5.6-luna,neutral_mid,DE_no_cues,-25.0,-50.0,0.0,20,20
+gpt-5.6-luna,neutral_mid,remove_past_moves,-12.5,-42.5,15.0,20,80
+gpt-5.6-luna,neutral_mid,remove_system_line,7.5,-15.0,30.0,20,80
+gpt-5.6-luna,neutral_mid,interaction,-25.0,-75.0,25.0,20,80
+claude-haiku-5-5,pooled (equal weight per persona),DE_both_cues,-5.0,-20.0,10.0,20,40
+claude-haiku-5-5,pooled (equal weight per persona),DE_no_past_moves,2.5,-10.0,15.0,20,40
+claude-haiku-5-5,pooled (equal weight per persona),DE_no_system_line,-32.5,-50.0,-15.0,20,40
+claude-haiku-5-5,pooled (equal weight per persona),DE_no_cues,-27.500000000000004,-45.0,-10.0,20,40
+claude-haiku-5-5,pooled (equal weight per persona),remove_past_moves,6.25,-11.25,22.5,20,160
+claude-haiku-5-5,pooled (equal weight per persona),remove_system_line,-28.749999999999996,-43.75,-12.5,20,160
+claude-haiku-5-5,pooled (equal weight per persona),interaction,-2.5,-27.500000000000004,22.5,20,160
+gpt-5.6-luna,pooled (equal weight per persona),DE_both_cues,-22.5,-40.06249999999994,-2.5,20,40
+gpt-5.6-luna,pooled (equal weight per persona),DE_no_past_moves,-22.5,-35.0,-10.0,20,40
+gpt-5.6-luna,pooled (equal weight per persona),DE_no_system_line,-10.0,-30.0,10.0,20,40
+gpt-5.6-luna,pooled (equal weight per persona),DE_no_cues,-20.0,-35.0,-5.0,20,40
+gpt-5.6-luna,pooled (equal weight per persona),remove_past_moves,-5.0,-21.25,10.0,20,160
+gpt-5.6-luna,pooled (equal weight per persona),remove_system_line,7.5,-8.75,22.5,20,160
+gpt-5.6-luna,pooled (equal weight per persona),interaction,-10.0,-45.0,25.0,20,160

@@ -2,6 +2,30 @@
   "primary_run": "poc_paid_20261025T012651Z",
   "runs": [
     {
+      "run_id": "main_ablation_v2",
+      "is_test": false,
+      "started_utc": "2026-11-30T14:11:30.465355+00:00",
+      "models": [
+        "gpt-5.6-luna",
+        "claude-haiku-5-5"
+      ],
+      "n_observations": 640,
+      "study": "main",
+      "design": "cue_ablation"
+    },
+    {
+      "run_id": "main_v1",
+      "is_test": false,
+      "started_utc": "2026-11-30T03:37:29.202629+00:00",
+      "models": [
+        "gpt-5.6-luna",
+        "claude-haiku-5-5"
+      ],
+      "n_observations": 12240,
+      "study": "main",
+      "design": "main"
+    },
+    {
       "run_id": "poc_TEST_ablation_v0",
       "is_test": true,
       "started_utc": "2026-11-17T18:15:53.941557+00:00",

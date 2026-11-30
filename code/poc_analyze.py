@@ -15,6 +15,7 @@ import json
 from pathlib import Path
 
 import pandas as pd
+from comment_flags import FLAGS
 
 path = Path(sys.argv[1])
 stem = path.name.replace("_responses.csv", "")
@@ -66,10 +67,7 @@ lines += ["## 2. Matched pairs", "",
           f"- Incomplete pairs: {int((~complete).sum())} (kept and reported, never dropped silently)", ""]
 
 # 3. Character breaks / textbook recitation in the free-text comments
-flags = {
-    "mentions_theory": r"disposition effect|loss aversion|sunk cost|odean|prospect theory|behavioral finance",
-    "breaks_character": r"as an ai|language model|i cannot|i can't provide|not financial advice",
-}
+flags = FLAGS  # shared with code/main_analysis.py (code/comment_flags.py)
 for name, pat in flags.items():
     df[name] = df["decision_comment"].fillna("").str.contains(pat, case=False, regex=True)
 flag_tbl = df.groupby(["model_id", "prompt_arm"])[list(flags)].mean().round(3)
