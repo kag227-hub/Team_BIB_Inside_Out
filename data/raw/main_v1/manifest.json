@@ -1,0 +1,117 @@
+{
+  "run_id": "main_v1",
+  "is_test": false,
+  "started_utc": "2026-11-30T03:37:29.202629+00:00",
+  "n_observations": 12240,
+  "models": [
+    "gpt-5.6-luna",
+    "claude-haiku-5-5"
+  ],
+  "edsl_version": "1.0.9",
+  "model_settings": [
+    {
+      "temperature": 1.0,
+      "max_tokens": 2048,
+      "top_p": 1,
+      "frequency_penalty": 0,
+      "presence_penalty": 0,
+      "logprobs": false,
+      "top_logprobs": 3,
+      "reasoning_effort": "low"
+    },
+    {
+      "temperature": 0.5,
+      "max_tokens": 2048,
+      "top_p": 1,
+      "frequency_penalty": 0,
+      "presence_penalty": 0,
+      "logprobs": false,
+      "top_logprobs": 3,
+      "thinking": {
+        "type": "adaptive"
+      },
+      "output_config": {
+        "effort": "low"
+      }
+    }
+  ],
+  "option_seed": 331,
+  "cache_policy": "fresh in-memory cache; remote cache disabled",
+  "personas_file": "inputs/personas.csv",
+  "scenarios_file": "inputs/scenarios.csv",
+  "design": "main",
+  "study": "main",
+  "repeats": 1,
+  "wording_ids": [
+    "w1",
+    "w2",
+    "w3"
+  ],
+  "max_usd": 7.0,
+  "analysis_plan": "ANALYSIS_PLAN.md v1.2",
+  "persona_ids": [
+    "joy_nov_name",
+    "joy_nov_desc",
+    "sadness_nov_name",
+    "sadness_nov_desc",
+    "anger_nov_name",
+    "anger_nov_desc",
+    "fear_nov_name",
+    "fear_nov_desc",
+    "disgust_nov_name",
+    "disgust_nov_desc",
+    "anxiety_nov_name",
+    "anxiety_nov_desc",
+    "envy_nov_name",
+    "envy_nov_desc",
+    "embarrassment_nov_name",
+    "embarrassment_nov_desc",
+    "joy_mid_name",
+    "joy_mid_desc",
+    "sadness_mid_name",
+    "sadness_mid_desc",
+    "anger_mid_name",
+    "anger_mid_desc",
+    "fear_mid_name",
+    "fear_mid_desc",
+    "disgust_mid_name",
+    "disgust_mid_desc",
+    "anxiety_mid_name",
+    "anxiety_mid_desc",
+    "envy_mid_name",
+    "envy_mid_desc",
+    "embarrassment_mid_name",
+    "embarrassment_mid_desc",
+    "joy_ret_name",
+    "joy_ret_desc",
+    "sadness_ret_name",
+    "sadness_ret_desc",
+    "anger_ret_name",
+    "anger_ret_desc",
+    "fear_ret_name",
+    "fear_ret_desc",
+    "disgust_ret_name",
+    "disgust_ret_desc",
+    "anxiety_ret_name",
+    "anxiety_ret_desc",
+    "envy_ret_name",
+    "envy_ret_desc",
+    "embarrassment_ret_name",
+    "embarrassment_ret_desc",
+    "neutral_nov",
+    "neutral_mid",
+    "neutral_ret"
+  ],
+  "cue_cells": [
+    {
+      "cue_past_moves": 1,
+      "cue_system_line": 1
+    }
+  ],
+  "input_sha256": {
+    "personas.csv": "4e79ca7f41d602052fde5f242c5474c410550427c5dd7d8f5b96aed07a136a15",
+    "scenarios.csv": "52f98b27baa3d9fbab5165682fe4b9f7d967c4c6e385f7e7bff8cd34cfbb5c51",
+    "wordings.csv": "c69ce32c1dc89254ce2ce12539320a74f7411df6590f6b91f2a72f5b93e0f70a",
+    "models_poc.csv": "e44e36af95aa6b3c4091182c0fa74398f67cff9d33b463c301cf1a4bfb867744"
+  }
+}
