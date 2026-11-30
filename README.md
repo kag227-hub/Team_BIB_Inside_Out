@@ -2,7 +2,7 @@
 
 [Open the public dashboard](https://teambibinsideout-tkgtmunmsq9qkk3gjgrgdd.streamlit.app/)
 
-Updated November 17, 2026.
+Updated November 30, 2026.
 
 Read the [proposal](PROPOSAL.md) and [project status](STATUS.md) for the research motivation, completed pilot, and remaining work.
 
@@ -12,29 +12,42 @@ Do LLM investor personas show the **disposition effect**—a greater tendency to
 
 The planned full study covers investors inspired by the emotions in *Inside Out*: **Joy, Sadness, Anger, Fear, Disgust, Anxiety, Envy, and Embarrassment**. Each emotion is crossed with three backgrounds: novice investor, mid-career saver, and retiree. A neutral, no-emotion investor provides a reference.
 
-**Current status.** The paid pilot is complete. It collected 108 survey observations across two models and nine personas, producing 54 complete gain/loss pairs. The public Streamlit dashboard displays its aggregate results. The offline pipeline rebuilds both paid and synthetic runs from committed raw files. The larger eight-emotion, three-background study is planned.
+**Current status.** The main study is collected and analyzed under the frozen [ANALYSIS_PLAN.md](ANALYSIS_PLAN.md) v1.2 (committed 2026-11-30 02:49 UTC, before collection). Run `main_v1` has 12,240 observations: 51 personas × 20 scenarios × gain/loss × 3 wordings × 2 models, **1 repeat per cell**. The original plan had 3 repeats; the change was made in v1.2 before collection and is a disclosed deviation. A separate 640-observation cue ablation, `main_ablation_v2`, was also run. Decisions were 100% valid, with 0 server-cache hits.
+
+Headline results, from `outputs/main_v1_main_primary.csv`:
+- **Neutral personas (P1).** Both models show a *reverse* disposition effect:
+  - Claude Haiku 5.5: −25.0 pp, 95% CI [−33.3, −16.1].
+  - GPT-5.6 Luna: −37.2 pp, 95% CI [−45.0, −29.4].
+
+  Both are Holm-significant, with a robust sign across wordings. The human benchmark (Odean) is +5.0 pp.
+- **Emotion shifts (P2).** For Claude Haiku 5.5, Embarrassment (+51.9 pp), Sadness (+33.6 pp) and Joy (+24.2 pp) are predicted hits. For both models, Fear rises significantly with no directional prediction. GPT-5.6 Luna's predicted shifts are not detected.
+
+The first ablation run, `main_ablation_v1`, was superseded because of server-cache hits; it is logged as ABL-001 in `specs_tried.md`. See [audits/05_audit_response.md](audits/05_audit_response.md). The October pilot below is kept as pilot evidence only.
 
 **Paid pilot, October 24, 2026 (ET).** GPT-5.6 Luna and Claude Haiku 5.5 evaluated Joy, Sadness, Fear, and Embarrassment in character-name and emotion-description prompts, plus a neutral control. Each persona evaluated three fictional scenarios in gain and loss versions. The recorded job charge was $0.0307. The run ID is `poc_paid_20261025T012651Z` because collection occurred on October 25 in UTC. See [Checkpoint 1](STATUS.md), [pilot instructions](POC_README.md), and [model selection](MODEL_SELECTION.md).
 
 The pilot has three matched pairs per model and persona cell. For Embarrassment, the gain-minus-loss gap changes from −66.7 to +33.3 percentage points across prompt arms for GPT-5.6 Luna, and from −33.3 to +66.7 for Claude Haiku 5.5. With so few pairs, these estimates are exploratory. Confidence intervals, additional wording checks, and the expanded study remain to be completed.
 
-## How to run (Checkpoint 2 · v0)
+## How to run (Checkpoint 3 · v1)
 
 ```bash
 python -m pip install -r requirements.txt
-python run_all.py                     # rebuilds derived files for raw runs present locally
-python -m unittest discover -s tests   # offline checks
-streamlit run dashboard/app.py        # displays the saved public paid-pilot aggregates
+python run_all.py          # rebuilds every committed run (pilot + main) from data/raw/
+python -m pytest -q        # 25 offline checks
+streamlit run dashboard/app.py
 ```
 
 | Step | File | Reads → writes |
 |---|---|---|
-| 1. Collect (paid, deliberate; not run by `run_all.py`) | `code/poc_run.py` | `inputs/*_poc.csv` → `data/raw/<run_id>/` (raw EDSL results, prompts, manifest) |
-| 2. Build dataset | `code/build_dataset.py` | `data/raw/<run_id>/raw_results.csv` → `outputs/<run_id>_responses.csv` |
-| 3. Analyze | `code/poc_analyze.py` | → `*_feasibility.md`, `*_rates.csv`, `*_cost_projection.csv` |
-| 4. Table + figure | `code/make_figures.py` | → `*_summary_table.csv/.md`, `*_disposition_by_persona.png` |
-| 4b. Cue ablation (audit A3; ablation runs only) | `code/cue_ablation.py` | → `*_cue_ablation.csv/.md`: disposition effect with and without each demand cue |
-| 5. Dashboard | `dashboard/app.py` | `outputs/public_paid_pilot.json` (paid pilot aggregates only) |
+| 1. Collect (paid, deliberate; not run by `run_all.py`) | `code/poc_run.py` (`--design main`, `--ablation`, `--max-usd`) | `inputs/*.csv` → `data/raw/<run_id>/` (raw results `.csv.gz`, prompts, manifest, estimate) |
+| 2. Build dataset | `code/build_dataset.py` | `data/raw/<run_id>/raw_results.csv[.gz]` → `outputs/<run_id>_responses.csv` |
+| 3a. Main analysis (main runs) | `code/main_analysis.py` | → `<run>_main_{primary,by_wording,secondary,validity,comment_sample}.csv`, `_main_report.md`, `_main_forest.png` |
+| 3b. Cue ablation (ablation runs) | `code/cue_ablation.py` | → `*_cue_ablation.csv/.md` |
+| 3c. Pilot analysis (pilot runs) | `code/poc_analyze.py`, `code/make_figures.py` | → `*_feasibility.md`, `*_rates.csv`, `*_summary_table.*`, `*.png` |
+| 4. Public exports | `run_all.py` | → `outputs/public_main.json` (`main_v1` + `main_ablation_v2`), `outputs/public_paid_pilot.json` |
+| 5. Dashboard | `dashboard/app.py` | the two public exports; pilot pages are labeled "Pilot (October)" |
+
+Superseded runs live in `data/superseded/` and are not analyzed.
 
 **Data and offline reproducibility.** The repository includes the paid run's saved EDSL Results CSV, rendered prompts, and manifest in `data/raw/poc_paid_20261025T012651Z/`. It contains 108 survey observations and 54 complete gain/loss pairs. `python run_all.py` rebuilds the paid dataset, analysis, table, figure, and `outputs/public_paid_pilot.json`, as well as the synthetic test run. The dashboard reads the regenerated paid export.
 

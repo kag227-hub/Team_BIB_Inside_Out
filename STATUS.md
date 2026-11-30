@@ -1,7 +1,9 @@
 # Project Status: “Inside Out” Silicon Investors
 
 **Team BIB · FIN 331 · Project seed #13**  
-**Last updated: November 17, 2026**
+**Last updated: November 30, 2026**
+
+**Main study (Checkpoint 3, audit B1).** The main study is collected. Run `main_v1` has 12,240 observations and run `main_ablation_v2` has 640. Collection started after [ANALYSIS_PLAN.md](ANALYSIS_PLAN.md) v1.2 was committed. There was **1 repeat per cell** instead of the original 3; this is a disclosed deviation made in v1.2 before collection. Both models show a reverse disposition effect in the neutral personas: Claude Haiku 5.5 at −25.0 pp and GPT-5.6 Luna at −37.2 pp. Emotion shifts are model-specific. Details and commit hashes are in [audits/05_audit_response.md](audits/05_audit_response.md); every number comes from `outputs/`.
 
 **Checkpoint update.** The paid pilot completed on October 24, 2026 (ET), using GPT-5.6 Luna and Claude Haiku 5.5. It produced 108 survey observations and 54 complete gain/loss pairs. The [public dashboard](https://teambibinsideout-tkgtmunmsq9qkk3gjgrgdd.streamlit.app/) shows aggregate pilot results. Saved answers, rendered prompts, and the recovered manifest are in `data/raw/poc_paid_20261025T012651Z/`. `python run_all.py` rebuilds both the synthetic test run and the paid reports, including the dashboard export. See [README.md](README.md) for setup and [PROPOSAL.md](PROPOSAL.md) for the proposal.
 
@@ -74,6 +76,14 @@ The paid run's public CSV retains answers, comments, exact prompts, model settin
 A fresh checkout rebuilds the public export byte for byte with `python run_all.py`. All eight offline tests pass, including checks of the raw CSV hash, rendered prompts, and regenerated export. The self-audit records the A1 resolution and the remaining checks in [audits/01_self_audit.md](audits/01_self_audit.md).
 
 ## Remaining work
+
+The main study and the cue ablation are done. What remains before Dec 1:
+- Read the 10 sampled comments per model in `outputs/main_v1_main_comment_sample.csv`. Up to 22.8% of comments in some cells mention theory.
+- Interpret the cue ablation (S8, exploratory) in the presentation.
+- Each teammate should rerun `python run_all.py` and be able to explain the paired, scenario-level estimate and the Holm adjustment.
+- The October pilot notes below are kept for the record.
+
+### Pilot-era notes (October)
 
 Review at least ten saved comments per model, including the two Claude neutral-control comments flagged for theory language, and inspect decision/rating disagreements. Add uncertainty estimates and address the pilot's confounding of scenario, return magnitude, holding period, and option order. The neutral control also needs a background matched to the emotional personas for the expanded study.
 
