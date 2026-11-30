@@ -318,7 +318,7 @@ def main():
 
     started = dt.datetime.now(dt.timezone.utc).isoformat()
     results = job.run(cache=Cache(), disable_remote_inference=args.test,
-                      disable_remote_cache=True)
+                      disable_remote_cache=True, fresh=not args.test)
 
     # 1) Raw results, untouched (re-loadable with edsl.Results.load)
     results.save(str(run_dir / "raw_results"))
