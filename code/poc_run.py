@@ -168,8 +168,6 @@ def load_design(design: str, ablation: bool):
         wordings = pd.read_csv(INPUTS / "wordings.csv")
         assert wordings["wording_id"].is_unique and wordings["wording_id"].iloc[0] == "w1"
         assert wordings["template"].iloc[0] == SCENARIO_TEMPLATE, "w1 must be the pilot wording"
-        if ablation:
-            wordings = wordings[wordings.wording_id == "w1"]
         keep = MAIN_ABLATION_PERSONAS
     if ablation:
         assert set(keep) <= set(personas.persona_id), "ablation persona missing"
@@ -179,16 +177,21 @@ def load_design(design: str, ablation: bool):
     if design == "pilot":
         rows = build_scenarios(scen, past_moves_levels=cue_levels)
     else:
+        # Option order is assigned over ALL scenario x wording blocks, then the ablation keeps w1.
+        # So each ablation block shows the same option order as the same block in the main run,
+        # and the ablation's both-cues cell is the main design's w1 stimulus exactly.
         rows = build_scenarios_main(scen, wordings, past_moves_levels=cue_levels)
+        if ablation:
+            rows = [r for r in rows if r["wording_id"] == "w1"]
     return personas, rows, cue_levels, files
 
 
 def estimated_total_usd(estimate) -> float | None:
     """EDSL's total estimated cost in USD, if its estimate reports one."""
     if isinstance(estimate, dict):
-        for k, v in estimate.items():
-            if "total_cost" in k and isinstance(v, (int, float)):
-                return float(v)
+        v = estimate.get("estimated_total_cost_usd")  # EDSL 1.0.9 key (jobs_pricing_estimation.py)
+        if isinstance(v, (int, float)):
+            return float(v)
     return None
 
 
