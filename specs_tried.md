@@ -31,6 +31,7 @@ The expanded eight-emotion, three-background, repeated/reworded experiment remai
 |---|---|---|---|
 | PLAN-001 | 2026-11-17 | Froze the main-study analysis plan in `ANALYSIS_PLAN.md` v1.0 (instructor audit A2, self-audit F11): primary estimands P1 (neutral DE per model) and P2 (emotion minus background-matched neutral, per model); scenario-level sign-flip test and bootstrap; Holm within P1 (2) and P2 (16); sign-flip rule across wordings; validity and failure rules. | Written after viewing the paid pilot (disclosed in the plan, Section 0). No main-study data collected. |
 | PLAN-002 | 2026-11-17 | Added S8 demand-cue ablation to `ANALYSIS_PLAN.md` (v1.1; instructor audit A3, self-audit F6): 2 × 2 of the "past price moves say nothing" sentence × EDSL's "Do not break character" instruction, for the neutral control and Embarrassment (description arm). | Planned before main-study collection. Collector (`code/poc_run.py --ablation`) and analysis (`code/cue_ablation.py`) implemented. |
+| PLAN-003 | 2026-11-29 | `ANALYSIS_PLAN.md` v1.2, before any main-study collection: repeats 3 → 1 (budget: $9.58 credit vs about $10.50 for 3 repeats); option order becomes a balanced seeded assignment per scenario × wording block (seed 331); the cue ablation is its own run with all four cells (640 obs). Main study 12,240 obs. | Design change only; estimands, tests, Holm families, thresholds and claim rule unchanged. Every main-study result is labeled as 1 repeat. No main-study data collected. |
 
 ## Demand-cue ablation (audit A3)
 
