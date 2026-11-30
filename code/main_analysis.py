@@ -204,7 +204,7 @@ def sign_label(pooled: float, parts: list[dict]) -> str:
 def prediction_result(emotion: str, est: float, p_holm: float) -> str:
     pred = PREDICTED.get(emotion)
     if pred is None or np.isnan(p_holm):
-        return "n/a"
+        return "not applicable"
     if p_holm >= ALPHA:
         return "not detected"
     if pred == "ambiguous":
@@ -284,9 +284,9 @@ def analyze(df: pd.DataFrame) -> dict:
                                      **{k: ar[k] for k in ("estimate", "ci95_lo", "ci95_hi", "n_scenarios")}))
             n_pairs = int(len(P[(P.model_id == m) & ((P.is_control == 1) | (P.emotion == emo))]))
             prim.append(dict(family=fam, model_id=m, emotion=emo,
-                             predicted_sign="n/a" if is_p1 else PREDICTED[emo], **r, n_pairs=n_pairs,
+                             predicted_sign="not applicable" if is_p1 else PREDICTED[emo], **r, n_pairs=n_pairs,
                              wording_label=sign_label(r["estimate"], wparts),
-                             arm_label="n/a" if is_p1 else sign_label(r["estimate"], aparts),
+                             arm_label="not applicable" if is_p1 else sign_label(r["estimate"], aparts),
                              model_interpretable=interpretable[m],
                              odean_pp=ODEAN_PP if is_p1 else np.nan,
                              minus_odean_pp=r["estimate"] - ODEAN_PP if is_p1 else np.nan))
@@ -297,7 +297,7 @@ def analyze(df: pd.DataFrame) -> dict:
         prim.loc[mask, "p_holm"] = holm(prim.loc[mask, "p_raw"].to_numpy())
     prim["claim_direction"] = (prim["p_holm"] < ALPHA) & (prim["wording_label"] == "robust")
     prim["prediction_result"] = [
-        "n/a" if f == "P1" else prediction_result(e, est, p)
+        "not applicable" if f == "P1" else prediction_result(e, est, p)
         for f, e, est, p in zip(prim.family, prim.emotion, prim.estimate, prim.p_holm)]
     prim.loc[~prim.model_interpretable, "prediction_result"] = "not interpretable (<80% valid)"
 
