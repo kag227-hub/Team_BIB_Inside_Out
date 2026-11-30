@@ -172,38 +172,192 @@ def main_results():
                     "mentions_theory_share"]].round(3), hide_index=True)
 
 
+MODEL_NAMES = {"claude-haiku-5-5": "Claude Haiku 5.5", "gpt-5.6-luna": "GPT-5.6 Luna"}
+ARM_NAMES = {"character_name": "Character name (\"You are Joy\")",
+             "emotion_description": "Emotion description (no film name)",
+             "control": "Neutral control (no emotion)"}
+BG_NAMES = {"novice": "Novice investor", "mid_career": "Mid-career saver", "retiree": "Retiree"}
+WORDING_NAMES = {"w1": "Wording 1 (baseline)", "w2": "Wording 2", "w3": "Wording 3"}
+GROUP_NAMES = {"emotion": "Emotion", "model_id": "Model", "prompt_arm": "How the emotion was given",
+               "background": "Investor background", "wording_id": "Scenario wording"}
+PRETTY = {"model_id": MODEL_NAMES, "prompt_arm": ARM_NAMES, "background": BG_NAMES, "wording_id": WORDING_NAMES}
+SECONDARY_HELP = {
+    "S1": "Does it matter how the emotion is given? Gap with the character name minus gap with the "
+          "emotion description, for each emotion and model.",
+    "S2": "Same comparisons as the Results page, but using the 1–7 sell rating instead of the "
+          "sell/hold decision.",
+    "S3": "Change vs. the neutral investor, calculated separately for novices, mid-career savers and retirees.",
+    "S4": "Gap split by how big the price move was (5%, 10% or 20%).",
+    "S5": "Results page estimates redone after dropping answers that quoted finance theory "
+          "(e.g. naming the disposition effect).",
+    "S6": "Neutral-investor gap for GPT-5.6 Luna minus that for Claude Haiku 5.5.",
+}
+
+
+def _pretty(col: str, val):
+    return PRETTY.get(col, {}).get(val, val)
+
+
+def _meaning(gap: float) -> str:
+    if abs(gap) < 5:
+        return "No real difference"
+    return "Sells winners more (human-like)" if gap > 0 else "Sells losers more (reverse)"
+
+
+def _habit(gain: float, loss: float) -> str:
+    if gain >= 80 and loss >= 80:
+        return "Nearly always sells"
+    if gain <= 20 and loss <= 20:
+        return "Nearly always holds"
+    return ""
+
+
+def _shift_meaning(shift: float) -> str:
+    if abs(shift) < 5:
+        return "About the same as neutral"
+    if shift > 0:
+        return "More human-like than neutral"
+    return "Less human-like than neutral"
+
+
 def main_explore():
     st.title("Main study: explore")
     if main is None:
         return pending()
     main_banner()
+
+    st.info(
+        "**How to read this page**\n\n"
+        "Every investor saw each stock twice: once when it was **up** (a winner) and once when "
+        "it was **down** (a loser). Each time, it chose to **sell** or **hold**.\n\n"
+        "- **Sold the winner (%)**: how often it sold when the stock was up.\n"
+        "- **Sold the loser (%)**: how often it sold when the stock was down.\n"
+        "- **Gap** = sold the winner − sold the loser, in percentage points (pp).\n\n"
+        "**Gap above 0** → sells winners more. Real investors do this (about **+5 pp**; Odean, 1998). "
+        "This is the *disposition effect*.  \n"
+        "**Gap below 0** → sells losers more, the opposite of real investors."
+    )
+
     c = pd.DataFrame(main["cells"])
-    cols = st.columns(5)
+    st.markdown("#### 1. Choose what to include")
+    filters = st.expander("Filters (everything is included by default)")
+    cols = filters.columns(5)
     view = c
-    for box, col, name in zip(cols, ["model_id", "emotion", "prompt_arm", "background", "wording_id"],
-                              ["Model", "Emotion", "Arm", "Background", "Wording"]):
+    for box, col in zip(cols, ["model_id", "emotion", "prompt_arm", "background", "wording_id"]):
         vals = sorted(c[col].unique())
-        view = view[view[col].isin(box.multiselect(name, vals, default=vals, key=f"main_{col}"))]
+        keep = box.multiselect(GROUP_NAMES[col], vals, default=vals, key=f"main_{col}",
+                               format_func=lambda v, col=col: _pretty(col, v))
+        view = view[view[col].isin(keep)]
     if view.empty:
         return st.info("No cells match those filters.")
-    st.caption("Pooled counts over the selected cells (descriptive; the tested estimates are on the "
-               "Results page). DE = gain sells − loss sells over complete pairs.")
-    by = st.radio("Group by", ["emotion", "model_id", "prompt_arm", "background", "wording_id"], horizontal=True)
+
+    st.markdown("#### 2. Choose how to compare")
+    left, right = st.columns([3, 2])
+    by = left.radio("Compare by", list(GROUP_NAMES), horizontal=True, format_func=GROUP_NAMES.get)
+    mode = right.radio("Show", ["Gap", "Change vs. neutral investor"], horizontal=True,
+                       help="Change vs. neutral = this group's gap minus the gap of a neutral (no-emotion) "
+                            "investor with the same model, background and wording. This matches the "
+                            "emotion results on the Results page.")
+    shift = mode != "Gap"
+    if shift:
+        view = view[view.emotion != "Neutral"]
+        if view.empty:
+            return st.info("Select at least one emotion other than Neutral to compare with the neutral investor.")
+
     keys = [by] if by == "model_id" else [by, "model_id"]
-    g = view.groupby(keys)[["complete_pairs", "gain_sells", "loss_sells"]].sum().reset_index()
-    g["gain_sell_pct"] = 100 * g.gain_sells / g.complete_pairs
-    g["loss_sell_pct"] = 100 * g.loss_sells / g.complete_pairs
-    g["DE_pp"] = g.gain_sell_pct - g.loss_sell_pct
-    st.altair_chart(alt.Chart(g).mark_bar().encode(
-        x=alt.X("DE_pp:Q", title="Gain sell − loss sell (pp)"), y=alt.Y(f"{by}:N", title=None),
-        color="model_id:N", yOffset="model_id:N",
-        tooltip=list(g.columns)).properties(height=alt.Step(22)), use_container_width=True)
-    st.dataframe(g.round(1), hide_index=True)
+    agg = ["complete_pairs", "gain_sells", "loss_sells"]
+    g = view.groupby(keys)[agg].sum().reset_index()
+    g["gain_pct"] = 100 * g.gain_sells / g.complete_pairs
+    g["loss_pct"] = 100 * g.loss_sells / g.complete_pairs
+    g["gap"] = g.gain_pct - g.loss_pct
+
+    if shift:
+        match = ["model_id", "background", "wording_id"]
+        neu = c[c.emotion == "Neutral"][match + agg].rename(columns={a: f"n_{a}" for a in agg})
+        e = view.merge(neu, on=match)
+        h = e.groupby(keys)[[f"n_{a}" for a in agg]].sum().reset_index()
+        h["neutral_gap"] = 100 * (h.n_gain_sells - h.n_loss_sells) / h.n_complete_pairs
+        g = g.merge(h[keys + ["neutral_gap"]], on=keys)
+        g["shift"] = g.gap - g.neutral_gap
+
+    g["Model"] = g.model_id.map(MODEL_NAMES)
+    g["Group"] = g[by].map(lambda v: _pretty(by, v))
+    if by == "emotion":
+        order = [x for x in ["Neutral"] + EMOTIONS if x in set(g.Group)]
+    else:
+        order = sorted(g.Group.unique())
+    value = "shift" if shift else "gap"
+
+    st.markdown("#### 3. Results")
+    if shift:
+        xtitle = "← moves toward selling losers · change vs. neutral (pp) · moves toward selling winners →"
+    else:
+        xtitle = "← sells losers more · gap (pp) · sells winners more →"
+    bars = alt.Chart(g).mark_bar().encode(
+        x=alt.X(f"{value}:Q", title=xtitle),
+        y=alt.Y("Group:N", title=None, sort=order),
+        color=alt.Color("Model:N", legend=alt.Legend(orient="top", title=None)),
+        yOffset="Model:N",
+        tooltip=[alt.Tooltip("Group:N", title=GROUP_NAMES[by]), "Model:N",
+                 alt.Tooltip("gain_pct:Q", title="Sold the winner (%)", format=".0f"),
+                 alt.Tooltip("loss_pct:Q", title="Sold the loser (%)", format=".0f"),
+                 alt.Tooltip("gap:Q", title="Gap (pp)", format="+.1f")]
+                + ([alt.Tooltip("shift:Q", title="Change vs. neutral (pp)", format="+.1f")] if shift else []),
+    )
+    zero = alt.Chart(pd.DataFrame({"x": [0]})).mark_rule(color="gray").encode(x="x:Q")
+    layers = [bars, zero]
+    if not shift:
+        layers.append(alt.Chart(pd.DataFrame({"x": [main["odean_pp"]]}))
+                      .mark_rule(strokeDash=[4, 4], color="black").encode(x="x:Q"))
+    st.altair_chart(alt.layer(*layers).properties(height=alt.Step(22)), width="stretch")
+    st.caption("Gray line: 0 (no difference)."
+               + ("" if shift else " Dashed line: real investors, +5 pp (Odean, 1998)."))
+
+    g = g.set_index("Group").loc[order].reset_index()
+    if shift:
+        g["What it means"] = g["shift"].map(_shift_meaning)
+    else:
+        g["What it means"] = g.gap.map(_meaning)
+    first = g.iloc[0]
+    if shift:
+        example = (f"**Example:** {first.Model}, {first.Group}: gap {first.gap:+.0f} pp vs. "
+                   f"{first.neutral_gap:+.0f} pp for the matching neutral investor, a change of "
+                   f"{first['shift']:+.0f} pp.")
+    else:
+        example = (f"**Example:** {first.Model}, {first.Group}: sold the winner {first.gain_pct:.0f}% of the "
+                   f"time and the loser {first.loss_pct:.0f}% of the time, a gap of {first.gap:+.0f} pp.")
+    st.markdown(example)
+
+    table = {"Group": GROUP_NAMES[by], "Model": "Model", "gain_pct": "Sold winner (%)",
+             "loss_pct": "Sold loser (%)", "gap": "Gap (pp)"}
+    if shift:
+        del table["gain_pct"], table["loss_pct"]
+        table.update({"neutral_gap": "Neutral gap (pp)", "shift": "Change vs. neutral (pp)"})
+    table["What it means"] = "What it means"
+    if not shift:
+        g["Note"] = [_habit(a, b) for a, b in zip(g.gain_pct, g.loss_pct)]
+        table["Note"] = "Note"
+    show = g[list(table)].rename(columns=table)
+    if by == "model_id":
+        show = show.drop(columns=GROUP_NAMES[by])
+    px = {GROUP_NAMES[by]: 110, "Model": 115, "Sold winner (%)": 100, "Sold loser (%)": 95,
+          "Gap (pp)": 70, "Neutral gap (pp)": 115, "Change vs. neutral (pp)": 160}
+    widths = {col: st.column_config.Column(width=w) for col, w in px.items() if col in show.columns}
+    st.dataframe(show.round(1), hide_index=True, width="stretch", column_config=widths)
+
+    st.warning("These are simple averages for exploring the data, with no confidence intervals or "
+               "significance tests. For conclusions, use the **Results** page.")
+
     sec = pd.DataFrame(main["secondary"])
-    with st.expander("Exploratory analyses S1–S6 (BH q-values; not family-wise controlled)"):
+    with st.expander("Extra analyses S1–S7 (exploratory; for the technical appendix)"):
+        st.caption("estimate = size in pp; ci95_lo / ci95_hi = 95% range; q_bh = adjusted p-value "
+                   "(below 0.05 suggests a real difference, but these were not planned as main tests).")
         pick = st.selectbox("Analysis", sorted(sec.analysis.unique()))
+        st.markdown(SECONDARY_HELP.get(pick.split()[0], ""))
         st.dataframe(sec[sec.analysis == pick].dropna(axis=1, how="all").round(3), hide_index=True)
-        st.markdown("**S7 decision–rating agreement**")
+        st.markdown("**S7 · Do the decision and the 1–7 rating agree?** Share of *sell* decisions with a "
+                    "sell rating of 5 or more, and share of *hold* decisions with a rating of 3 or less. "
+                    "Low numbers mean the model's decision and its rating disagree.")
         st.dataframe(pd.DataFrame(main["s7"]).round(3), hide_index=True)
 
 
