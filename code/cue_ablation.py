@@ -52,6 +52,8 @@ WEIGHTS = {
 def pair_diffs(df: pd.DataFrame) -> pd.DataFrame:
     """One row per complete gain/loss pair with d = sell_gain - sell_loss (in {-1, 0, 1})."""
     ids = ["model_id", "persona_id", "scenario_id", "repeat"] + CUES
+    if "wording_id" in df.columns:  # main-study ablation: one wording (w1), kept in the key
+        ids.insert(3, "wording_id")
     valid = df[df["sell_valid"].astype(bool)]
     wide = valid.pivot(index=ids, columns="version", values="sell").reindex(columns=["gain", "loss"])
     wide = wide.dropna()
