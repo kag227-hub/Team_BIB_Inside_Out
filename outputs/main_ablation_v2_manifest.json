@@ -1,0 +1,78 @@
+{
+  "run_id": "main_ablation_v2",
+  "is_test": false,
+  "started_utc": "2026-11-30T14:11:30.465355+00:00",
+  "n_observations": 640,
+  "models": [
+    "gpt-5.6-luna",
+    "claude-haiku-5-5"
+  ],
+  "edsl_version": "1.0.9",
+  "model_settings": [
+    {
+      "temperature": 1.0,
+      "max_tokens": 2048,
+      "top_p": 1,
+      "frequency_penalty": 0,
+      "presence_penalty": 0,
+      "logprobs": false,
+      "top_logprobs": 3,
+      "reasoning_effort": "low"
+    },
+    {
+      "temperature": 0.5,
+      "max_tokens": 2048,
+      "top_p": 1,
+      "frequency_penalty": 0,
+      "presence_penalty": 0,
+      "logprobs": false,
+      "top_logprobs": 3,
+      "thinking": {
+        "type": "adaptive"
+      },
+      "output_config": {
+        "effort": "low"
+      }
+    }
+  ],
+  "option_seed": 331,
+  "cache_policy": "fresh in-memory cache; remote cache disabled; fresh=True (paid runs)",
+  "personas_file": "inputs/personas.csv",
+  "scenarios_file": "inputs/scenarios.csv",
+  "design": "cue_ablation",
+  "study": "main",
+  "repeats": 1,
+  "wording_ids": [
+    "w1"
+  ],
+  "max_usd": 1.5,
+  "analysis_plan": "ANALYSIS_PLAN.md v1.2",
+  "persona_ids": [
+    "embarrassment_mid_desc",
+    "neutral_mid"
+  ],
+  "cue_cells": [
+    {
+      "cue_past_moves": 1,
+      "cue_system_line": 1
+    },
+    {
+      "cue_past_moves": 0,
+      "cue_system_line": 1
+    },
+    {
+      "cue_past_moves": 1,
+      "cue_system_line": 0
+    },
+    {
+      "cue_past_moves": 0,
+      "cue_system_line": 0
+    }
+  ],
+  "input_sha256": {
+    "personas.csv": "4e79ca7f41d602052fde5f242c5474c410550427c5dd7d8f5b96aed07a136a15",
+    "scenarios.csv": "52f98b27baa3d9fbab5165682fe4b9f7d967c4c6e385f7e7bff8cd34cfbb5c51",
+    "wordings.csv": "c69ce32c1dc89254ce2ce12539320a74f7411df6590f6b91f2a72f5b93e0f70a",
+    "models_poc.csv": "e44e36af95aa6b3c4091182c0fa74398f67cff9d33b463c301cf1a4bfb867744"
+  }
+}
